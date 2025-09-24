@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  farcasterId String @unique
+  createdAt DateTime @default(now())
+  lastActive DateTime @default(now())
+
+  sessions Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+  context   String   // JSON string for problem/scope context
+  completedSteps String // JSON string for completed steps
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scopes Scope[]
+}
+
+model Scope {
+  id        String   @id @default(cuid())
+  sessionId String
+  problemOneLiner String
+  mvpIdeas  String   // JSON string
+  painPoints String  // JSON string
+  launchBlueprint String // JSON string
+  risks     String   // JSON string
+  createdAt DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
